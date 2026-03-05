@@ -7,6 +7,7 @@ from ..locations.location import Location
 from .constants import Color
 from .agent_primitives import HumanStateWidget
 from .tuibase import TUIBaseMixin
+from .tutorial_view import TUITutorialView
 
 
 class TUIMapView(TUIBaseMixin):
@@ -79,6 +80,12 @@ class TUIMapView(TUIBaseMixin):
             f"Seed: {self.run.base_seed}",
             color=Color.GRAY,
         )
+        show_text(
+            self.screen,
+            self.GAMEINFO + (0, 4),
+            "Press T for Tutorial",
+            color=Color.CYAN,
+        )
 
         if self.debug:
             show_screen_resolution(self.screen)
@@ -96,7 +103,15 @@ class TUIMapView(TUIBaseMixin):
                 cursor = max(0, cursor - 1)
             elif keycode == Screen.KEY_RIGHT:
                 cursor = min(len(possible_locations) - 1, cursor + 1)
+            elif keycode in (ord("t"), ord("T")):
+                self._show_tutorial()
         return possible_locations[cursor]
+
+    def _show_tutorial(self) -> None:
+        self.screen.close()
+        tutorial = TUITutorialView()
+        tutorial.run()
+        self.screen = Screen.open(unicode_aware=True)
 
     def move_to(self, loc: Location) -> None:
         # QQ: Maybe scroll line-by-line when transitioning from one rung to the next?
