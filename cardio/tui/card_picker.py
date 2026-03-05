@@ -13,6 +13,7 @@ from .card_primitives import (
     BOX_HEIGHT,
     BOX_PADDING_TOP,
 )
+from .tutorial_view import show_tutorial_overlay
 from cardio import Card, CardList
 
 
@@ -86,6 +87,8 @@ class CardPicker:
                 cursor = search(cursor, 1, self.cardsperline)
             if keycode == Screen.KEY_UP:
                 cursor = search(cursor, -1, self.cardsperline)
+            if keycode in (ord("t"), ord("T")):
+                show_tutorial_overlay(self.screen)
 
     def confirm(self, card: Card, activecards: Optional[CardList] = None) -> bool:
         activecards = activecards or self.cards
@@ -96,6 +99,9 @@ class CardPicker:
                 return True
             if keycode == Screen.KEY_ESCAPE:
                 return False
+            if keycode in (ord("t"), ord("T")):
+                show_tutorial_overlay(self.screen)
+                self.redraw(activecards, self.cards.index(card))
 
     def shake_card(self, card: Card) -> None:
         pos = self.dpos_from_cardindex(self.cards.index(card))

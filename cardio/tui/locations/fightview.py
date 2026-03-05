@@ -35,6 +35,7 @@ from ...placement_manager import (
     PlacementNotPossibleException,
 )
 from ..tuibase import TUIBaseMixin
+from ..tutorial_view import show_tutorial_overlay
 
 
 class TUIFightVnC(TUIBaseMixin, FightVnC):
@@ -168,6 +169,9 @@ class TUIFightVnC(TUIBaseMixin, FightVnC):
                 cursor = 1
             elif keycode in (Screen.KEY_UP, 13):
                 return self.decks.draw if cursor == 0 else self.decks.hamster
+            elif keycode in (ord("t"), ord("T")):
+                show_tutorial_overlay(self.screen)
+                self.redraw_view(drawdeck_cursor=cursor)
 
     def _handle_card_placement_interaction(self, pmgr: PlacementManager) -> None:
         """Human player picks the cards to sacrifice and the location of the target
@@ -193,6 +197,9 @@ class TUIFightVnC(TUIBaseMixin, FightVnC):
                     flash_card(self.screen, cursor_pos)
             elif keycode == Screen.KEY_ESCAPE:
                 raise PlacementAbortedException
+            elif keycode in (ord("t"), ord("T")):
+                show_tutorial_overlay(self.screen)
+                self.redraw_view(cursor=cursor_pos, pmgr=pmgr)
 
     def handle_human_plays_cards(self, place_card_callback: Callable) -> None:
         """Human player picks a card from the hand to play. Also handles I key for
@@ -205,6 +212,10 @@ class TUIFightVnC(TUIBaseMixin, FightVnC):
                 pass  # FIXME Inventory!
             elif keycode in (ord("c"), ord("C")):
                 break
+            elif keycode in (ord("t"), ord("T")):
+                show_tutorial_overlay(self.screen)
+                self.redraw_view()
+                continue
 
             # Everything cursor-related only if hand is not empty:
             if self.decks.hand.is_empty():
