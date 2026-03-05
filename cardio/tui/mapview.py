@@ -79,6 +79,12 @@ class TUIMapView(TUIBaseMixin):
             f"Seed: {self.run.base_seed}",
             color=Color.GRAY,
         )
+        show_text(
+            self.screen,
+            self.GAMEINFO + (0, 4),
+            "[T] Tutorial",
+            color=Color.CYAN,
+        )
 
         if self.debug:
             show_screen_resolution(self.screen)
@@ -90,6 +96,8 @@ class TUIMapView(TUIBaseMixin):
         while True:
             self.redraw(cursor_pos=cursor)
             keycode = get_keycode(self.screen)
+            if keycode is None:
+                continue
             if keycode in (Screen.KEY_UP, 13):
                 break
             if keycode == Screen.KEY_LEFT:

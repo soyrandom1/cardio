@@ -134,10 +134,12 @@ def start_debug_mode(screen: Screen):
     bc.copyback()
 
 
-def get_keycode(screen: Screen) -> Optional[int]:
+def get_keycode(screen: Screen, handle_tutorial: bool = True) -> Optional[int]:
     """Non-blocking. Ignores all mouse events. Returns `ord` value of key pressed,
     `None` if no key pressed. Special keys are encoded according to
     `asciimatics.screen.Screen.KEY_*`.
+
+    If `handle_tutorial` is True (default), pressing 'T' will open the tutorial overlay.
     """
     event = screen.get_event()
     if not isinstance(event, KeyboardEvent):
@@ -148,6 +150,10 @@ def get_keycode(screen: Screen) -> Optional[int]:
         sys.exit(0)
     if event.key_code == ord("!"):  # debug
         start_debug_mode(screen)
+    if handle_tutorial and event.key_code in (ord("t"), ord("T")):
+        from .tutorial_view import show_tutorial_overlay
+        show_tutorial_overlay(screen)
+        return None  # Consume the keypress
     return event.key_code
 
 

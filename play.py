@@ -3,6 +3,7 @@ import argparse
 from cardio import HumanPlayer
 from cardio.run import Run
 from cardio.tui.mapview import TUIMapView
+from cardio.tui.tutorial_view import show_tutorial_standalone
 from cardio.locations.location_directory import view_directory
 # FIXME For some reason, we need to import blueprints here, otherwise jason will
 # complain about being partially initialized when starting the game:
@@ -17,10 +18,15 @@ logging.basicConfig(level=logging.DEBUG)
 parser = argparse.ArgumentParser()
 parser.add_argument("--reset", action="store_true", help="Delete save files")
 parser.add_argument("--human-name", action="store", help="Set human player's name")
+parser.add_argument("--tutorial", action="store_true", help="Show the tutorial")
 args = parser.parse_args()
 
 if args.reset:
     jason.reset_all()
+
+if args.tutorial:
+    show_tutorial_standalone()
+    exit(0)
 
 
 # ----- main -----
@@ -32,6 +38,7 @@ try:  # Existing game/player?
 except FileNotFoundError:  # New game/player
     logging.debug("No save file found. Starting new game")
     humanplayer = HumanPlayer.create_new("You")
+    show_tutorial_standalone()
 
 if args.human_name:
     humanplayer.name = args.human_name
